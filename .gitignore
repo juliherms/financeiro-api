@@ -1,0 +1,74 @@
+# ---- Build (Maven) ----
+target/
+dependency-reduced-pom.xml
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+release.properties
+*.class
+*.jar
+*.war
+*.ear
+!.mvn/wrapper/maven-wrapper.jar
+hs_err_pid*
+replay_pid*
+
+# ---- Segredos e configuração local (nunca versionar) ----
+.env
+.env.*
+!.env.example
+application-local.yml
+application-local.properties
+application-secret*.yml
+application-secret*.properties
+*.pem
+*.key
+*.p12
+*.jks
+
+# ---- Logs ----
+*.log
+logs/
+
+# ---- Banco local (H2 em arquivo, se usado) ----
+*.mv.db
+*.trace.db
+*.lock.db
+
+# ---- Cobertura / relatórios ----
+jacoco.exec
+*.exec
+
+# ---- IDEs ----
+.idea/
+*.iml
+*.ipr
+*.iws
+out/
+.vscode/
+.classpath
+.project
+.settings/
+.factorypath
+.apt_generated/
+.springBeans
+.sts4-cache/
+bin/
+nbproject/
+nbbuild/
+nbdist/
+.nb-gradle/
+
+# ---- Claude Code (mantém as skills do projeto, ignora estado local) ----
+.claude/settings.local.json
+.claude/*.local.*
+
+# ---- Sistema operacional ----
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---- Diversos ----
+HELP.md
+*.swp
+*~

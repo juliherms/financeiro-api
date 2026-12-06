@@ -1,0 +1,13 @@
+package br.com.financas.model.enums;
+
+/** Códigos dos alertas calculados (PRD §4.11). */
+public enum CodigoAlerta {
+    SALDO_MENSAL_NEGATIVO_PROJETADO,
+    SALDO_ACUMULADO_NEGATIVO_PROJETADO,
+    RISCO_CENARIO_PESSIMISTA,
+    ORCAMENTO_ATENCAO,
+    ORCAMENTO_ESTOURADO,
+    ENDIVIDAMENTO_ELEVADO,
+    META_ATRASADA,
+    LANCAMENTO_VENCIDO
+}

@@ -1,0 +1,66 @@
+spring:
+  application:
+    name: financeiro-api
+  profiles:
+    default: dev
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  jackson:
+    default-property-inclusion: always
+    serialization:
+      write-dates-as-timestamps: false
+  web:
+    resources:
+      add-mappings: false
+
+server:
+  error:
+    include-message: never
+    include-stacktrace: never
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+
+financas:
+  timezone: ${APP_TIMEZONE:America/Sao_Paulo}
+  jwt:
+    # Obrigatório: mínimo 32 bytes. Nunca versionar o valor real.
+    secret: ${JWT_SECRET:}
+    expiration-minutes: ${JWT_EXPIRATION_MINUTES:60}
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000}
+  saude:
+    taxa-poupanca:
+      saudavel-min: 20
+      atencao-min: 10
+    custos-fixos:
+      saudavel-max: 50
+      atencao-max: 70
+    dividas:
+      saudavel-max: 30
+      atencao-max: 40
+    reserva-emergencia:
+      saudavel-min: 6
+      atencao-min: 3
+    score:
+      saudavel-min: 75
+      atencao-min: 40

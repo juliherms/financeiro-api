@@ -1,0 +1,253 @@
+### Finanças Pessoais API — coleção de requisições (IntelliJ HTTP Client / VS Code REST Client)
+### Ordem sugerida: registrar → login → demais. O token do login é reutilizado automaticamente.
+
+@host = http://localhost:8080/api/v1
+@email = ana@exemplo.com
+@senha = senha1234
+
+### Registrar
+POST {{host}}/auth/registrar
+Content-Type: application/json
+
+{ "nome": "Ana Souza", "email": "{{email}}", "senha": "{{senha}}" }
+
+### Login (guarda o token)
+# @name login
+POST {{host}}/auth/login
+Content-Type: application/json
+
+{ "email": "{{email}}", "senha": "{{senha}}" }
+
+###
+@token = {{login.response.body.accessToken}}
+
+### Usuário autenticado
+GET {{host}}/me
+Authorization: Bearer {{token}}
+
+### Configuração financeira
+GET {{host}}/configuracao
+Authorization: Bearer {{token}}
+
+###
+PUT {{host}}/configuracao
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "saldoInicial": 1500.00,
+  "competenciaSaldoInicial": "2026-12",
+  "mesesMediaVariaveis": 3,
+  "horizonteProjecaoMeses": 12,
+  "incluirReceitasVariaveisNaProjecao": false,
+  "ajusteOtimistaPercentual": 10,
+  "ajustePessimistaPercentual": 15,
+  "percentualAlertaOrcamento": 80
+}
+
+### Categorias
+GET {{host}}/categorias?tipo=DESPESA&ativa=true
+Authorization: Bearer {{token}}
+
+###
+POST {{host}}/categorias
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "nome": "Cartão de crédito", "tipo": "DESPESA", "naturezaPadrao": "FIXA", "divida": true }
+
+###
+PUT {{host}}/categorias/1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "nome": "Cartão", "naturezaPadrao": "FIXA", "divida": true }
+
+###
+PATCH {{host}}/categorias/1/desativar
+Authorization: Bearer {{token}}
+
+###
+PATCH {{host}}/categorias/1/ativar
+Authorization: Bearer {{token}}
+
+### Lançamentos (ajuste categoriaId para um id retornado em GET /categorias)
+GET {{host}}/lancamentos?competencia=2026-12&tipo=DESPESA&status=PREVISTO&page=0&size=20
+Authorization: Bearer {{token}}
+
+###
+POST {{host}}/lancamentos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "descricao": "Conta de luz",
+  "valor": 245.90,
+  "data": "2026-12-10",
+  "categoriaId": 4,
+  "natureza": "FIXA",
+  "status": "PREVISTO",
+  "observacao": "Bandeira amarela"
+}
+
+###
+GET {{host}}/lancamentos/1
+Authorization: Bearer {{token}}
+
+###
+PUT {{host}}/lancamentos/1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "descricao": "Conta de luz", "valor": 250.00, "data": "2026-12-10", "categoriaId": 4 }
+
+###
+PATCH {{host}}/lancamentos/1/efetivar
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "valor": 245.90, "data": "2026-12-10" }
+
+###
+PATCH {{host}}/lancamentos/1/cancelar
+Authorization: Bearer {{token}}
+
+###
+DELETE {{host}}/lancamentos/1
+Authorization: Bearer {{token}}
+
+### Recorrências
+GET {{host}}/recorrencias?ativa=true
+Authorization: Bearer {{token}}
+
+###
+POST {{host}}/recorrencias
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "descricao": "Aluguel",
+  "categoriaId": 1,
+  "valor": 1800.00,
+  "diaVencimento": 5,
+  "competenciaInicio": "2026-12"
+}
+
+###
+GET {{host}}/recorrencias/1
+Authorization: Bearer {{token}}
+
+###
+PUT {{host}}/recorrencias/1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "descricao": "Aluguel", "categoriaId": 1, "valor": 1900.00, "diaVencimento": 5, "competenciaInicio": "2026-12" }
+
+### Encerra (soft delete): cancela os PREVISTOS futuros
+DELETE {{host}}/recorrencias/1
+Authorization: Bearer {{token}}
+
+### Parcelamentos
+GET {{host}}/parcelamentos
+Authorization: Bearer {{token}}
+
+###
+POST {{host}}/parcelamentos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "descricao": "Financiamento do carro",
+  "categoriaId": 3,
+  "valorParcela": 900.00,
+  "totalParcelas": 48,
+  "parcelaInicial": 30,
+  "dataPrimeiraParcela": "2026-12-15",
+  "valorContratado": 38000.00
+}
+
+###
+GET {{host}}/parcelamentos/1
+Authorization: Bearer {{token}}
+
+### Quitação antecipada (sem valorQuitacao apenas cancela as parcelas previstas)
+POST {{host}}/parcelamentos/1/quitar
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "valorQuitacao": 12000.00, "data": "2026-12-20" }
+
+### Resumos
+GET {{host}}/resumos/2026-12
+Authorization: Bearer {{token}}
+
+###
+GET {{host}}/resumos?de=2026-10&ate=2027-03
+Authorization: Bearer {{token}}
+
+### Projeções (meses opcional, 1–24)
+GET {{host}}/projecoes?meses=6
+Authorization: Bearer {{token}}
+
+### Orçamentos
+GET {{host}}/orcamentos
+Authorization: Bearer {{token}}
+
+###
+POST {{host}}/orcamentos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "categoriaId": 10, "valorLimite": 1500.00, "competenciaInicio": "2026-12" }
+
+###
+PUT {{host}}/orcamentos/1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "categoriaId": 10, "valorLimite": 1600.00, "competenciaInicio": "2026-12" }
+
+###
+DELETE {{host}}/orcamentos/1
+Authorization: Bearer {{token}}
+
+### Metas (TAXA_POUPANCA usa percentualAlvo; VALOR_ACUMULADO usa valorAlvo)
+GET {{host}}/metas
+Authorization: Bearer {{token}}
+
+###
+POST {{host}}/metas
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "nome": "Poupar 20%", "tipo": "TAXA_POUPANCA", "percentualAlvo": 20 }
+
+###
+POST {{host}}/metas
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "nome": "Reserva de emergência", "tipo": "VALOR_ACUMULADO", "valorAlvo": 30000.00, "dataAlvo": "2027-12-31" }
+
+###
+PUT {{host}}/metas/1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "nome": "Poupar 25%", "tipo": "TAXA_POUPANCA", "percentualAlvo": 25 }
+
+###
+DELETE {{host}}/metas/1
+Authorization: Bearer {{token}}
+
+### Alertas
+GET {{host}}/alertas
+Authorization: Bearer {{token}}
+
+### Saúde financeira
+GET {{host}}/saude-financeira?competencia=2026-12
+Authorization: Bearer {{token}}
+
+### Health check (sem autenticação)
+GET http://localhost:8080/actuator/health
